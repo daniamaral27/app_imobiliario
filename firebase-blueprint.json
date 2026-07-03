@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "Property": {
+      "title": "Property",
+      "description": "A real estate property listing in Teresópolis",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique property identifier" },
+        "title": { "type": "string", "description": "Title of the listing" },
+        "description": { "type": "string", "description": "Detailed description of the property" },
+        "type": { "type": "string", "enum": ["CASA", "APARTAMENTO", "COBERTURA", "TERRENO", "CHALE"] },
+        "dealType": { "type": "string", "enum": ["VENDA", "ALUGUEL"] },
+        "price": { "type": "number" },
+        "condoFee": { "type": "number" },
+        "iptu": { "type": "number" },
+        "neighborhood": { "type": "string" },
+        "address": { "type": "string" },
+        "bedrooms": { "type": "number" },
+        "suites": { "type": "number" },
+        "bathrooms": { "type": "number" },
+        "parkingSpots": { "type": "number" },
+        "area": { "type": "number" },
+        "features": { "type": "array" },
+        "images": { "type": "array" },
+        "agencyId": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "officialUrl": { "type": "string" }
+      },
+      "required": ["id", "title", "description", "type", "dealType", "price", "neighborhood", "address", "bedrooms", "suites", "bathrooms", "parkingSpots", "area", "features", "images", "agencyId", "featured", "createdAt"]
+    },
+    "BuyerLead": {
+      "title": "BuyerLead",
+      "description": "A lead captured representing a buyer with search queries and matching properties",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "source": { "type": "string", "enum": ["google", "facebook"] },
+        "sourceDetail": { "type": "string" },
+        "searchQuery": { "type": "string" },
+        "targetPropertyType": { "type": "string" },
+        "dealType": { "type": "string", "enum": ["VENDA", "ALUGUEL"] },
+        "preferredNeighborhood": { "type": "string" },
+        "budget": { "type": "number" },
+        "timestamp": { "type": "string" },
+        "matchedPropertyIds": { "type": "array" },
+        "status": { "type": "string", "enum": ["novo", "contatado", "visita_agendada"] },
+        "phone": { "type": "string" },
+        "email": { "type": "string" }
+      },
+      "required": ["id", "name", "source", "sourceDetail", "searchQuery", "targetPropertyType", "dealType", "preferredNeighborhood", "budget", "timestamp", "matchedPropertyIds", "status", "phone", "email"]
+    }
+  },
+  "firestore": {
+    "/properties/{propertyId}": {
+      "schema": "Property",
+      "description": "Collection of properties"
+    },
+    "/leads/{leadId}": {
+      "schema": "BuyerLead",
+      "description": "Collection of buyer leads"
+    }
+  }
+}

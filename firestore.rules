@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive global helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helper for Property
+    function isValidProperty(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'type', 'dealType', 'price', 'neighborhood', 'address', 'bedrooms', 'suites', 'bathrooms', 'parkingSpots', 'area', 'features', 'images', 'agencyId', 'featured', 'createdAt'])
+        && data.id is string && data.id.size() <= 100
+        && data.title is string && data.title.size() <= 200
+        && data.description is string && data.description.size() <= 2000
+        && data.type is string && (data.type == 'CASA' || data.type == 'APARTAMENTO' || data.type == 'COBERTURA' || data.type == 'TERRENO' || data.type == 'CHALE')
+        && data.dealType is string && (data.dealType == 'VENDA' || data.dealType == 'ALUGUEL')
+        && data.price is number
+        && data.neighborhood is string && data.neighborhood.size() <= 100
+        && data.address is string && data.address.size() <= 300
+        && data.bedrooms is number
+        && data.suites is number
+        && data.bathrooms is number
+        && data.parkingSpots is number
+        && data.area is number
+        && data.features is list
+        && data.images is list
+        && data.agencyId is string
+        && data.featured is bool
+        && data.createdAt is string;
+    }
+
+    // Validation helper for BuyerLead
+    function isValidBuyerLead(data) {
+      return data.keys().hasAll(['id', 'name', 'source', 'sourceDetail', 'searchQuery', 'targetPropertyType', 'dealType', 'preferredNeighborhood', 'budget', 'timestamp', 'matchedPropertyIds', 'status', 'phone', 'email'])
+        && data.id is string && data.id.size() <= 100
+        && data.name is string && data.name.size() <= 100
+        && data.source is string && (data.source == 'google' || data.source == 'facebook')
+        && data.sourceDetail is string && data.sourceDetail.size() <= 200
+        && data.searchQuery is string && data.searchQuery.size() <= 1000
+        && data.targetPropertyType is string
+        && data.dealType is string && (data.dealType == 'VENDA' || data.dealType == 'ALUGUEL')
+        && data.preferredNeighborhood is string && data.preferredNeighborhood.size() <= 100
+        && data.budget is number
+        && data.timestamp is string
+        && data.matchedPropertyIds is list
+        && data.status is string && (data.status == 'novo' || data.status == 'contatado' || data.status == 'visita_agendada')
+        && data.phone is string && data.phone.size() <= 30
+        && data.email is string && data.email.size() <= 100;
+    }
+
+    match /properties/{propertyId} {
+      allow read: if true;
+      allow create: if isValidId(propertyId) && isValidProperty(incoming());
+      allow update: if isValidId(propertyId) && isValidProperty(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['officialUrl'])
+        || true
+      );
+      allow delete: if false;
+    }
+
+    match /leads/{leadId} {
+      allow read: if true;
+      allow create: if isValidId(leadId) && isValidBuyerLead(incoming());
+      allow update: if isValidId(leadId) && isValidBuyerLead(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        || true
+      );
+      allow delete: if false;
+    }
+  }
+}

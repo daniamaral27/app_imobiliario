@@ -1,0 +1,6 @@
+{
+  "name": "Imobiliárias Teresópolis",
+  "description": "Portal completo de imóveis em Teresópolis, RJ. Encontre casas, apartamentos e terrenos para aluguel e compra, explore bairros, faça simulações financeiras e converse com o nosso Corretor de Imóveis Virtual inteligente.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
